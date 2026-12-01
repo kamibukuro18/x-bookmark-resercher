@@ -4,6 +4,10 @@ Turn your X bookmarks into a searchable personal library. Find saved posts by ke
 
 [日本語 README](README.ja.md)
 
+![Demo: browsing and searching fictional bookmarks](assets/demo.gif)
+
+[Watch the demo video](assets/demo.mp4) · [View screenshot](assets/demo.png)
+
 ## What it does
 
 - Sync bookmarks through the official X API into a local SQLite database.
@@ -41,4 +45,8 @@ X API access and pricing depend on your account and X's current terms. Article c
 
 ## Feedback
 
-Found a problem or have an idea? Please open an issue on GitHub. No open-source license has been chosen yet; public visibility alone does not grant reuse rights.
+Found a problem or have an idea? Please open an issue on GitHub.
+
+## License
+
+The source is available for personal and commercial use and modification; redistribution is restricted. See [LICENSE](LICENSE). This is a source-available project, not open-source software under the OSI definition.

@@ -4,6 +4,12 @@
 
 [English README](README.md)
 
+![架空のブックマークを検索するデモ](assets/demo.gif)
+
+[デモ動画](assets/demo.mp4) · [スクリーンショット](assets/demo.png)
+
+ライセンス: 個人・商用での利用と改変は可能ですが、再配布には許可が必要です。詳しくは [LICENSE](LICENSE) を参照してください。
+
 ### 主な機能
 
 - ブックマークをSQLiteに保存し、新しい投稿から表示
