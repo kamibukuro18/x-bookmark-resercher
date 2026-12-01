@@ -1,74 +1,44 @@
 # X Bookmark Search
 
-自分のXブックマークをローカルに保存し、検索できる個人用Webアプリです。公式X APIで取得した投稿を、画像付きのカードで一覧できます。
+Turn your X bookmarks into a searchable personal library. Find saved posts by keyword or meaning, and browse them as cards.
 
-### 主な機能
+[日本語 README](README.ja.md)
 
-- ブックマークをSQLiteに保存し、新しい投稿から表示
-- キーワード検索、OpenAIを使った意味検索、両方を組み合わせた検索
-- 英語・中国語・韓国語・ヘブライ語・アラビア語の投稿を日本語に翻訳
-- 取得可能なX記事のタイトル・本文や投稿画像を表示
+## What it does
 
-Xからの同期には、ブックマーク取得に対応したX APIへのアクセスとユーザー認証が必要です。AI検索と翻訳にはOpenAI APIキーが必要です。両APIの利用には料金が発生する場合があります。投稿内容はAI検索の準備・検索・翻訳に必要な範囲でOpenAIに送信されます。
+- Sync bookmarks through the official X API into a local SQLite database.
+- Search by keyword, semantic similarity, or a combination of both.
+- Browse posts with images and available X Article content, newest first.
+- Translate supported posts into Japanese using OpenAI.
+- Try a fictional sample library with **Demo mode**: no API keys needed.
 
-## 起動（macOS）
+## Try the demo
 
-macOSでターミナルを開き、次の一行だけを実行します。
+You need Python 3.11 or newer. Download or clone this repository, then:
 
-```bash
-./run.sh
-```
+**Windows:** Install Python and the Python Launcher, then double-click `start-windows.bat`.
 
-初回だけ依存パッケージを自動的に取得します。`uv` がない場合は `brew install uv` で導入してください。停止はターミナルで `Ctrl+C` です。
+**macOS:** Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `./run.sh` in the project folder.
 
-## 起動（Windows）
+The app opens in your browser. Enable **Demo mode** in the sidebar to browse fictional posts and try keyword search. Demo mode does not make API calls or change your saved bookmarks. AI search and actual synchronization require setup below. The interface supports Japanese and English; existing automatic translations are into Japanese.
 
-1. [Python 3.11以降](https://www.python.org/downloads/windows/)をインストールします。Python Launcher（`py`）もインストールしてください。
-2. GitHubからプロジェクトをダウンロードして展開し、フォルダ内の `start-windows.bat` をダブルクリックします。初回起動時は必要なライブラリをインストールします。
-3. ブラウザにアプリが表示されます。起動中は黒いウィンドウを開いたままにし、終了するときはそのウィンドウで `Ctrl+C` を押します。
+## Connect your bookmarks
 
-初回起動時に `.env` がない場合はテンプレートから作成されます。Xとの同期やAI検索を使うには、アプリを終了して `.env` に認証情報を設定してから起動してください。Macの保存済みブックマークを使う場合は、Macの `data/bookmarks.db` をWindows側の同じ場所にコピーします。
+1. Create an app in the [X Developer Console](https://console.x.com/), with access to the bookmarks endpoint. Configure OAuth 2.0 with `bookmark.read`, `tweet.read`, `users.read`, and `offline.access` scopes.
+2. Obtain a user access token and refresh token using an OAuth 2.0 authorization flow. This project does not yet include an OAuth sign-in flow; tokens must be obtained separately.
+3. Copy `.env.example` to `.env` (the Windows launcher creates it on first run). Fill in `X_CLIENT_ID`, `X_USER_ACCESS_TOKEN`, `X_REFRESH_TOKEN`, and, if your app is a confidential client, `X_CLIENT_SECRET`.
+4. Restart the app, turn off Demo mode, and select **Sync from X**.
 
-## X APIの設定
+For AI search and Japanese translation, add `OPENAI_API_KEY` to `.env` and restart. Select **Prepare AI search** to index saved posts. You can translate existing eligible posts using the sidebar button.
 
-1. [X Developer Console](https://developer.x.com/en/portal/dashboard) で承認済みのDeveloperアカウント、Project、Appを用意する。
-2. AppでOAuth 2.0（PKCE）を有効化し、`bookmark.read`、`tweet.read`、`users.read`、`offline.access` を許可する。
-3. OAuth 2.0のユーザー認証フローでアクセストークンとリフレッシュトークンを取得し、Client IDとともに `.env` に設定する。このアプリには認証フローの画面は含まれていません。まずテンプレートをコピーする（Windowsでは初回起動時に作成されます）。
+## Privacy and costs
 
-```bash
-cp .env.example .env
-```
+Bookmarks are stored locally in `data/bookmarks.db`; `.env` and the database are excluded from Git. The app sends requests to X to sync and sends post text or search queries to OpenAI when using AI indexing, AI search, or translation. X and OpenAI API usage may incur charges, depending on your access and usage. Back up the database separately if needed.
 
-4. `.env` の各値を設定し、アプリ左の「Xから同期」を押す。
+## Limitations
 
-```dotenv
-X_CLIENT_ID=...
-# X Consoleで機密クライアントとして設定されている場合のみ必要
-X_CLIENT_SECRET=...
-X_USER_ACCESS_TOKEN=...
-X_REFRESH_TOKEN=...
-```
+X API access and pricing depend on your account and X's current terms. Article content and media depend on what the API returns. Demo search uses keywords only; it is not a simulation of semantic search. Windows startup has not yet been tested on a Windows machine.
 
-Xのブックマーク取得はOAuth 2.0のユーザーコンテキストが必要で、App-onlyトークンでは動きません。アクセストークンは2時間で期限切れになります。リフレッシュトークンを使うにはClient IDが必要で、X Consoleでアプリが機密クライアントの場合はClient Secretも追加してください。アプリは同期時にトークンを更新し、新しい値を`.env`へ安全に保存します。公式APIは1回あたり最大100件を返すため、アプリはページ送りを自動で繰り返します。
+## Feedback
 
-## 保存先とバックアップ
-
-データベースは `data/bookmarks.db` です。このファイルをコピーすればバックアップできます。`.env` とDBはいずれもGit管理対象外です。
-
-## キーワード検索
-
-SQLite FTS5で投稿本文などを検索します。製品名など、投稿に含まれる言葉を探すときに便利です。
-
-## AI検索（意味検索）
-
-`.env` に `OPENAI_API_KEY` を追加し、アプリ左の「AI検索を準備」を一度押してください。投稿本文を `text-embedding-3-small` でEmbedding化し、SQLiteに保存します。以後はAI検索で「ブラウザ操作を任せるツール」のような意味ベースの検索ができます。
-
-初回のEmbedding生成だけOpenAI APIへ投稿本文を送信します。要約を全件生成する処理は行いません。Embeddingは一度作成した投稿には再実行せず、新規同期分だけが未処理として残ります。
-
-## 投稿の翻訳
-
-`OPENAI_API_KEY` が設定されている場合、同期時に新しく取得した対象言語の投稿を日本語へ翻訳します。既存の未翻訳投稿は、サイドバーの「未翻訳を日本語に変換」で翻訳できます。翻訳にはOpenAI APIの利用料が発生します。
-
-## X記事
-
-同期時にX APIの`article`フィールドも取得します。記事が含まれる投稿は、記事タイトルと本文の抜粋を「X記事」としてカード表示し、本文も全文検索の対象にします。すでに保存済みのブックマークも、次回同期で取得可能なArticleデータを補完します。
+Found a problem or have an idea? Please open an issue on GitHub. No open-source license has been chosen yet; public visibility alone does not grant reuse rights.
